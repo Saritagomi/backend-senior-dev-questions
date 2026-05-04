@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Interview Mastery — Sarita Gomi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN DIRECTION: Dark editorial newspaper
+   meets circuit-board terminal. High contrast.
+   Amber + white on near-black. Serif headlines.
+   Mono code. Dense, information-rich.
+══════════════════════════════════════════ */
+:root {
+  --ink:     #0d0e0f;
+  --ink2:    #141618;
+  --ink3:    #1c1f22;
+  --ink4:    #242830;
+  --wire:    rgba(255,255,255,0.07);
+  --wire2:   rgba(255,255,255,0.12);
+  --wire3:   rgba(255,255,255,0.18);
+  --paper:   #f0ead8;
+  --paper2:  #e8e0cc;
+  --amber:   #f5a623;
+  --amberD:  rgba(245,166,35,0.15);
+  --amberB:  rgba(245,166,35,0.08);
+  --green:   #4caf76;
+  --greenD:  rgba(76,175,118,0.12);
+  --red:     #e05c5c;
+  --redD:    rgba(224,92,92,0.12);
+  --blue:    #5b9cf6;
+  --blueD:   rgba(91,156,246,0.12);
+  --purple:  #a78bfa;
+  --body:    #c8c0b0;
+  --sub:     #7a7570;
+  --dim:     #3a3830;
+  --serif:   'Playfair Display', Georgia, serif;
+  --mono:    'IBM Plex Mono', monospace;
+  --sans:    'IBM Plex Sans', sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);
+  color:var(--body);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.75;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.028;mix-blend-mode:screen;
+}
+
+/* horizontal rules */
+hr{border:none;border-top:1px solid var(--wire);margin:0}
+.rule-amber{border-top:2px solid var(--amber)}
+.rule-double{border-top:3px double var(--wire2);margin:20px 0}
+
+/* ═══ LAYOUT ═══ */
+.wrap{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  min-height:100vh;
+  position:relative;z-index:1;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--ink2);
+  border-right:1px solid var(--wire2);
+  display:flex;flex-direction:column;
+}
+.sidebar::-webkit-scrollbar{width:2px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--amber)}
+
+.sb-masthead{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--wire2);
+  background:linear-gradient(180deg,var(--ink3),var(--ink2));
+}
+.sb-issue{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.2em;color:var(--amber);
+  margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.sb-issue::before{content:'▸';font-size:8px}
+.sb-paper-name{
+  font-family:var(--serif);font-size:22px;font-weight:900;
+  color:var(--paper);line-height:1.1;margin-bottom:4px;
+  letter-spacing:-.02em;
+}
+.sb-tagline{
+  font-size:11px;color:var(--sub);font-style:italic;
+  font-family:var(--sans);margin-bottom:12px;
+}
+.sb-meta{
+  display:flex;gap:12px;font-family:var(--mono);font-size:10px;color:var(--sub);
+}
+.sb-meta span{color:var(--amber)}
+
+/* nav sections */
+.nav-section{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.18em;color:var(--amber);
+  padding:14px 20px 5px;border-top:1px solid var(--wire);margin-top:4px;
+}
+nav a{
+  display:flex;align-items:baseline;gap:8px;
+  padding:6px 20px;font-size:12.5px;
+  color:var(--sub);text-decoration:none;
+  font-family:var(--sans);font-weight:400;
+  border-left:2px solid transparent;
+  transition:all .15s ease;
+  line-height:1.4;
+}
+nav a:hover{color:var(--paper);border-left-color:var(--wire2);background:var(--wire)}
+nav a.on{color:var(--amber);border-left-color:var(--amber);background:var(--amberB)}
+.nav-num{
+  font-family:var(--mono);font-size:9px;color:var(--dim);
+  min-width:20px;flex-shrink:0;
+}
+
+.sb-footer{
+  margin-top:auto;padding:14px 20px;
+  border-top:1px solid var(--wire2);
+  font-family:var(--mono);font-size:10px;color:var(--dim);
+  line-height:1.8;
+}
+.sb-sig{color:var(--amber);font-size:11px;font-weight:500}
+
+/* ═══ HERO / MASTHEAD ═══ */
+.masthead{
+  padding:52px 64px 44px;
+  border-bottom:1px solid var(--wire2);
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--ink3) 0%,var(--ink) 60%);
+}
+.mh-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:32px;
+  padding-bottom:16px;
+  border-bottom:3px double var(--wire2);
+  font-family:var(--mono);font-size:10px;color:var(--sub);
+}
+.mh-date{color:var(--amber)}
+.mh-cats{display:flex;gap:16px}
+.mh-cat{
+  padding:2px 8px;border:1px solid var(--wire2);
+  text-transform:uppercase;letter-spacing:.1em;font-size:9px;
+}
+.mh-cat.active{border-color:var(--amber);color:var(--amber);background:var(--amberB)}
+
+.mh-headline{
+  font-family:var(--serif);font-size:62px;font-weight:900;
+  line-height:1.02;letter-spacing:-.04em;
+  color:var(--paper);margin-bottom:16px;
+}
+.mh-headline .ital{font-style:italic;color:var(--amber)}
+
+.mh-deck{
+  font-size:17px;color:var(--sub);max-width:680px;
+  line-height:1.7;font-weight:300;font-style:italic;
+  border-left:3px solid var(--amber);padding-left:16px;
+  margin-bottom:28px;
+}
+
+.mh-byline{
+  display:flex;align-items:center;gap:20px;
+  font-family:var(--mono);font-size:11px;color:var(--sub);
+  padding-top:20px;border-top:1px solid var(--wire);
+}
+.mh-author{
+  display:flex;align-items:center;gap:10px;
+}
+.mh-av{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),#e08923);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:13px;font-weight:700;color:var(--ink);
+}
+.mh-name{color:var(--paper);font-weight:500}
+.mh-sep{color:var(--dim)}
+
+/* ═══ CONTENT ═══ */
+.main{max-width:960px}
+.content{padding:0 64px 120px}
+
+/* ═══ SECTION ═══ */
+.sec{
+  padding-top:60px;padding-bottom:52px;
+  border-bottom:1px solid var(--wire);
+  opacity:0;transform:translateY(24px);
+  transition:opacity .55s ease,transform .55s ease;
+}
+.sec.vis{opacity:1;transform:translateY(0)}
+.sec:last-child{border-bottom:none}
+
+.sec-header{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:16px;margin-bottom:32px;
+}
+.sec-number{
+  font-family:var(--mono);font-size:11px;color:var(--amber);
+  font-weight:500;
+}
+.sec-title{
+  font-family:var(--serif);font-size:28px;font-weight:700;
+  color:var(--paper);letter-spacing:-.02em;
+}
+.tag{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.14em;
+  padding:4px 10px;border:1px solid;border-radius:2px;
+  flex-shrink:0;
+}
+.t-arch{color:var(--amber);border-color:rgba(245,166,35,.35);background:var(--amberB)}
+.t-db{color:var(--blue);border-color:rgba(91,156,246,.35);background:var(--blueD)}
+.t-perf{color:var(--green);border-color:rgba(76,175,118,.35);background:var(--greenD)}
+.t-sec{color:var(--red);border-color:rgba(224,92,92,.35);background:var(--redD)}
+.t-sys{color:var(--purple);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.1)}
+
+/* ═══ QUESTION BLOCK ═══ */
+.q-block{
+  background:var(--ink2);
+  border:1px solid var(--wire2);
+  border-radius:4px;
+  margin:18px 0;
+  overflow:hidden;
+  transition:border-color .2s,box-shadow .2s;
+}
+.q-block:hover{
+  border-color:var(--wire3);
+  box-shadow:0 4px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.03);
+}
+
+.q-head{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px 20px 14px;
+  border-bottom:1px solid var(--wire);
+  cursor:pointer;
+  user-select:none;
+}
+.q-badge{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.1em;
+  padding:3px 8px;border-radius:2px;flex-shrink:0;margin-top:1px;
+}
+.qb-hard{background:rgba(224,92,92,.15);color:var(--red);border:1px solid rgba(224,92,92,.25)}
+.qb-med{background:var(--amberB);color:var(--amber);border:1px solid rgba(245,166,35,.25)}
+.qb-easy{background:var(--greenD);color:var(--green);border:1px solid rgba(76,175,118,.25)}
+.qb-edge{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+
+.q-text{
+  font-family:var(--sans);font-size:15px;font-weight:500;
+  color:var(--paper);line-height:1.55;flex:1;
+}
+.q-arrow{
+  font-family:var(--mono);font-size:14px;color:var(--sub);
+  flex-shrink:0;margin-top:1px;
+  transition:transform .2s;
+}
+.q-block.open .q-arrow{transform:rotate(90deg);color:var(--amber)}
+.q-block.open .q-head{border-bottom-color:var(--amberB)}
+
+.q-body{
+  display:none;padding:22px 20px 24px;
+}
+.q-block.open .q-body{display:block}
+
+/* answer layers */
+.ans-lead{
+  font-size:15.5px;color:var(--paper);line-height:1.8;
+  margin-bottom:16px;font-weight:400;
+}
+.ans-lead strong{color:var(--amber);font-weight:600}
+.ans-body{
+  font-size:14.5px;color:var(--body);line-height:1.85;
+  margin-bottom:14px;
+}
+.ans-body strong{color:var(--paper);font-weight:500}
+.ans-body em{color:var(--amber);font-style:normal}
+
+.edge-label{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.18em;
+  color:var(--red);margin:18px 0 8px;
+  display:flex;align-items:center;gap:8px;
+}
+.edge-label::before{content:'⚠';font-size:11px}
+.edge-label::after{content:'';flex:1;height:1px;background:rgba(224,92,92,.2)}
+
+/* ═══ INLINE CALLOUT ═══ */
+.callout{
+  border-left:2px solid;
+  padding:14px 18px;
+  margin:14px 0;
+  border-radius:0 4px 4px 0;
+  font-size:14px;line-height:1.8;
+}
+.callout.amber{border-color:var(--amber);background:var(--amberB);color:var(--body)}
+.callout.red{border-color:var(--red);background:var(--redD);color:var(--body)}
+.callout.green{border-color:var(--green);background:var(--greenD);color:var(--body)}
+.callout.blue{border-color:var(--blue);background:var(--blueD);color:var(--body)}
+.callout.purple{border-color:var(--purple);background:rgba(167,139,250,.08);color:var(--body)}
+.callout strong{font-weight:600}
+.callout.amber strong{color:var(--amber)}
+.callout.red strong{color:var(--red)}
+.callout.green strong{color:var(--green)}
+.callout.blue strong{color:var(--blue)}
+.callout.purple strong{color:var(--purple)}
+.callout p+p{margin-top:8px}
+
+/* ═══ CODE ═══ */
+pre{
+  background:#080a0c;
+  border:1px solid var(--wire2);
+  border-radius:4px;padding:16px 18px;
+  overflow-x:auto;margin:14px 0;
+  position:relative;font-size:12.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+pre[data-lang]::after{
+  content:attr(data-lang);position:absolute;top:10px;right:14px;
+  font-family:var(--mono);font-size:9px;color:var(--dim);
+  text-transform:uppercase;letter-spacing:.1em;
+}
+code{font-family:var(--mono);font-size:12.5px;line-height:1.75;color:#b8c8e8}
+p code,li code,td code{
+  background:rgba(255,255,255,.06);border:1px solid var(--wire2);
+  padding:1px 5px;border-radius:3px;font-size:12px;
+  color:var(--amber);font-family:var(--mono);
+}
+.kw{color:#f47067}.fn{color:#96cdfe}.str{color:#98c379}
+.cm{color:#3a4a5a;font-style:italic}.num{color:#e5c07b}.cls{color:#e5c07b}
+
+/* ═══ TABLE ═══ */
+.tw{margin:16px 0;border-radius:4px;overflow:hidden;border:1px solid var(--wire2)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead{background:rgba(245,166,35,.06)}
+th{
+  text-align:left;padding:10px 14px;
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--amber);
+  border-bottom:1px solid var(--wire2);
+}
+td{
+  padding:10px 14px;border-bottom:1px solid var(--wire);
+  color:var(--body);vertical-align:top;line-height:1.6;font-size:13.5px;
+}
+td:first-child{font-family:var(--mono);font-size:12px;color:var(--blue);white-space:nowrap}
+td strong{color:var(--paper);font-weight:500}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ═══ UL LIST ═══ */
+ul.pl{list-style:none;margin:12px 0;display:grid;gap:7px}
+ul.pl li{
+  font-size:14px;color:var(--body);
+  padding:9px 14px 9px 32px;position:relative;
+  line-height:1.7;
+  background:rgba(255,255,255,.02);border:1px solid var(--wire);
+  border-radius:3px;transition:all .15s;
+}
+ul.pl li:hover{background:rgba(255,255,255,.04);border-color:var(--wire2);color:var(--paper)}
+ul.pl li::before{
+  content:'//';position:absolute;left:10px;top:9px;
+  color:var(--amber);font-size:11px;font-family:var(--mono);font-weight:500;
+}
+ul.pl li strong{color:var(--paper);font-weight:500}
+
+/* ═══ COMPARISON CARDS ═══ */
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.vs-card{
+  background:var(--ink3);border:1px solid var(--wire2);
+  border-radius:4px;padding:18px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s;
+}
+.vs-card:hover{border-color:var(--wire3)}
+.vs-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.vs-card.green-card::before{background:var(--green)}
+.vs-card.red-card::before{background:var(--red)}
+.vs-card.amber-card::before{background:var(--amber)}
+.vs-card.blue-card::before{background:var(--blue)}
+.vs-label{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;
+}
+.vs-card.green-card .vs-label{color:var(--green)}
+.vs-card.red-card .vs-label{color:var(--red)}
+.vs-card.amber-card .vs-label{color:var(--amber)}
+.vs-card.blue-card .vs-label{color:var(--blue)}
+.vs-card p{font-size:13.5px;color:var(--body);line-height:1.75}
+.vs-card p strong{color:var(--paper);font-weight:500}
+
+/* ═══ SECTION SUMMARY BAR ═══ */
+.sec-summary{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:28px;padding:12px 16px;
+  background:var(--ink2);border:1px solid var(--wire);border-radius:4px;
+  font-family:var(--mono);font-size:11px;color:var(--sub);
+  flex-wrap:wrap;gap:12px;
+}
+.ss-item{display:flex;align-items:center;gap:5px}
+.ss-dot{width:6px;height:6px;border-radius:50%}
+
+/* ═══ WATERMARK ═══ */
+.wm{
+  position:fixed;bottom:20px;right:20px;z-index:1000;
+  background:var(--ink2);border:1px solid var(--amber);
+  padding:9px 15px;border-radius:3px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6),0 0 0 1px rgba(245,166,35,.05);
+  animation:wmSlide .6s .5s both ease;
+}
+@keyframes wmSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.wm-av{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--amber),#e08923);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:11px;font-weight:700;color:var(--ink);
+}
+.wm-n{font-family:var(--serif);font-size:12px;font-weight:700;color:var(--paper);line-height:1.2}
+.wm-t{font-family:var(--mono);font-size:9px;color:var(--amber)}
+
+/* scroll top */
+#stb{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(14px);
+  background:var(--ink2);border:1px solid var(--wire2);
+  color:var(--sub);padding:6px 16px;border-radius:2px;
+  font-size:11px;font-family:var(--mono);cursor:pointer;
+  opacity:0;transition:all .25s;z-index:999;
+  text-decoration:none;display:flex;align-items:center;gap:6px;
+}
+#stb.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#stb:hover{color:var(--amber);border-color:rgba(245,166,35,.3)}
+
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--wire2),transparent);margin:20px 0}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .masthead,.content{padding-left:20px;padding-right:20px}
+  .mh-headline{font-size:36px}
+  .vs-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="wm">
+  <div class="wm-av">SG</div>
+  <div>
+    <div class="wm-n">Sarita Gomi</div>
+    <div class="wm-t">Backend Interview · 2025</div>
+  </div>
+</div>
+<a href="#top" id="stb">↑ top</a>
+
+<div class="wrap">
+
+<!-- ════════════ SIDEBAR ════════════ -->
+<aside class="sidebar">
+  <div class="sb-masthead">
+    <div class="sb-issue">Vol. V · Backend Edition</div>
+    <div class="sb-paper-name">The Backend<br>Gazette</div>
+    <div class="sb-tagline">For engineers who've seen production burn</div>
+    <div class="sb-meta">
+      <span>Topics: <span>12</span></span>
+      <span>Questions: <span>60+</span></span>
+      <span>Level: <span>5yr+</span></span>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Architecture</div>
+    <a href="#system-design"><span class="nav-num">01</span>System Design Fundamentals</a>
+    <a href="#apis"><span class="nav-num">02</span>API Design & REST vs gRPC</a>
+    <a href="#microservices"><span class="nav-num">03</span>Microservices & Distributed Systems</a>
+    <a href="#messaging"><span class="nav-num">04</span>Messaging & Event-Driven</a>
+
+    <div class="nav-section">Databases</div>
+    <a href="#databases"><span class="nav-num">05</span>SQL Deep Dive</a>
+    <a href="#nosql"><span class="nav-num">06</span>NoSQL & When to Use It</a>
+    <a href="#caching"><span class="nav-num">07</span>Caching Strategies</a>
+
+    <div class="nav-section">Performance</div>
+    <a href="#scaling"><span class="nav-num">08</span>Scaling & Load Balancing</a>
+    <a href="#concurrency"><span class="nav-num">09</span>Concurrency & Race Conditions</a>
+
+    <div class="nav-section">Production</div>
+    <a href="#security"><span class="nav-num">10</span>Security & Auth</a>
+    <a href="#reliability"><span class="nav-num">11</span>Reliability & Observability</a>
+    <a href="#cicd"><span class="nav-num">12</span>CI/CD & Deployment</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-sig">Sarita Gomi</div>
+    <div>Backend Interview Mastery</div>
+    <div>© 2025 · All rights reserved</div>
+  </div>
+</aside>
+
+<!-- ════════════ MAIN ════════════ -->
+<main class="main" id="top">
+
+<div class="masthead">
+  <div class="mh-topbar">
+    <div class="mh-date">Thursday, 2025 · Special Edition</div>
+    <div class="mh-cats">
+      <span class="mh-cat active">Backend</span>
+      <span class="mh-cat">Distributed Systems</span>
+      <span class="mh-cat">Databases</span>
+      <span class="mh-cat">Architecture</span>
+    </div>
+  </div>
+
+  <h1 class="mh-headline">Backend Interview<br><span class="ital">Mastery</span></h1>
+
+  <div class="mh-deck">
+    Every question a 5+ year full-stack engineer should nail in a senior backend interview — with real answers, every edge case, and the things that separate "knows the theory" from "has shipped this at 3am."
+  </div>
+
+  <div class="mh-byline">
+    <div class="mh-author">
+      <div class="mh-av">SG</div>
+      <div>By <span class="mh-name">Sarita Gomi</span></div>
+    </div>
+    <span class="mh-sep">·</span>
+    <span>12 Topics</span>
+    <span class="mh-sep">·</span>
+    <span>60+ Questions</span>
+    <span class="mh-sep">·</span>
+    <span>Senior Backend Level</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════════════
+   01 — SYSTEM DESIGN
+══════════════════════════════════════ -->
+<section class="sec" id="system-design">
+  <div class="sec-header">
+    <span class="sec-number">01</span>
+    <h2 class="sec-title">System Design Fundamentals</h2>
+    <span class="tag t-arch">Architecture</span>
+  </div>
+
+  <div class="sec-summary">
+    <span class="ss-item"><span class="ss-dot" style="background:var(--red)"></span>Hard: 3</span>
+    <span class="ss-item"><span class="ss-dot" style="background:var(--amber)"></span>Medium: 4</span>
+    <span class="ss-item"><span class="ss-dot" style="background:var(--purple)"></span>Edge Cases: 5</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Design a URL shortener like bit.ly. Walk through the full architecture including edge cases at 1 billion URLs.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">This is a classic that tests whether you think at <strong>scale, not just "hello world"</strong>. Most candidates get the happy path. Interviewers want the edge cases.</p>
+      <p class="ans-body"><strong>Core requirements:</strong> Generate a unique short code for any URL → redirect short URL → handle massive read traffic (reads far outnumber writes).</p>
+
+      <p class="ans-body"><strong>Short code generation:</strong> Use Base62 (a-z, A-Z, 0-9) encoding of a unique ID. A 7-character Base62 string gives 62⁷ ≈ 3.5 trillion unique URLs — enough forever. Generate a global auto-increment ID from a distributed ID generator (like Twitter Snowflake or a simple counter in a distributed lock) and Base62-encode it. Do NOT use random strings — collision probability becomes unacceptable at scale.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card green-card">
+          <div class="vs-label">✓ Database Choice</div>
+          <p>Use a <strong>key-value store (Redis/Cassandra)</strong> as the primary lookup layer — shortCode → longURL. O(1) reads. PostgreSQL is acceptable for smaller scale but row locking on writes hurts at 1B URLs.</p>
+        </div>
+        <div class="vs-card amber-card">
+          <div class="vs-label">Architecture</div>
+          <p><strong>Read path:</strong> CDN → Load Balancer → App servers → Redis cache → DB. <strong>Write path:</strong> App server → ID generator → DB write → cache warm. 99% of traffic is reads — optimize ruthlessly for that.</p>
+        </div>
+      </div>
+
+      <div class="edge-label">Edge Cases Interviewers Probe</div>
+      <ul class="pl">
+        <li><strong>Duplicate URLs:</strong> Should two people shortening the same URL get the same code? If yes, you need a reverse index (longURL → shortCode). This adds a DB lookup and storage overhead. Decide explicitly — both are valid, justify your choice.</li>
+        <li><strong>Expiring URLs:</strong> Store an expiry timestamp. Use a background job or TTL-based eviction in Redis. But if the row is deleted from the DB and the CDN still has it cached, users get stale redirects. You need cache invalidation on delete.</li>
+        <li><strong>Malicious URLs:</strong> Integrate with Google Safe Browsing API before storing. What's your behavior if a URL is flagged after storage? You need a background scanner that updates existing entries.</li>
+        <li><strong>Hot URLs:</strong> A viral tweet links to your short URL. 10M requests/sec hit one key in Redis. Use multi-layer caching: CDN edge caching for the redirect response itself (Cache-Control: max-age=3600). The redirect never even hits your servers.</li>
+        <li><strong>Custom aliases (bit.ly/myband):</strong> User-defined codes bypass your ID generator. Need a separate namespace, collision checks, and reserved words blacklist (api, admin, login, etc.).</li>
+        <li><strong>Analytics:</strong> Tracking clicks adds write overhead on every redirect. Use async event streaming (Kafka) to decouple analytics writes from the redirect hot path. Never block the redirect on an analytics write.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">What is CAP theorem? Have you ever made a real decision based on it?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">CAP theorem states: a distributed system can guarantee at most <strong>two of three</strong> properties — Consistency, Availability, Partition tolerance. The catch: network partitions are unavoidable. So you're really choosing between <strong>CP or AP</strong>.</p>
+      <p class="ans-body"><strong>Consistency (C):</strong> Every read gets the most recent write or an error. <strong>Availability (A):</strong> Every request gets a response (not necessarily current). <strong>Partition tolerance (P):</strong> The system continues operating when network partitions occur.</p>
+      <p class="ans-body">In practice: if a partition happens and you choose consistency, you return an error to maintain data correctness. If you choose availability, you return potentially stale data. Neither is wrong — it depends on your domain.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card blue-card">
+          <div class="vs-label">CP Systems</div>
+          <p><strong>HBase, Zookeeper, etcd, MongoDB (with majority writes)</strong>. When partitioned, they refuse to serve rather than return stale data. Use for: banking transactions, distributed locks, leader election. Correctness > availability.</p>
+        </div>
+        <div class="vs-card amber-card">
+          <div class="vs-label">AP Systems</div>
+          <p><strong>Cassandra, DynamoDB, CouchDB</strong>. When partitioned, they continue serving with eventual consistency. Use for: shopping carts, social feeds, DNS. Availability > correctness. Resolve conflicts later.</p>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <strong>The interviewer wants:</strong> don't just recite the definition. Say "I chose Cassandra for our notification service because notifications can be slightly stale — showing a count of 47 vs 48 is fine. But our payment service uses PostgreSQL with synchronous replication because an incorrect balance is catastrophic."
+      </div>
+
+      <div class="edge-label">The PACELC Extension (What Interviewers Love)</div>
+      <p class="ans-body">CAP only describes behavior during partitions. PACELC extends it: Even without partitions, there's a latency-consistency tradeoff. A strongly consistent system has higher latency (must wait for all replicas to acknowledge). An eventually consistent system is faster. Your choice affects normal operation, not just failure scenarios.</p>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Explain consistent hashing. Why use it for distributed caches instead of simple modulo hashing?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead"><strong>Simple modulo:</strong> key % N (where N = number of servers). Works perfectly until N changes — adding or removing one server remaps nearly every key. In a 10-node cache, adding one node invalidates ~90% of cached data. Cache stampede on your database.</p>
+      <p class="ans-body"><strong>Consistent hashing:</strong> Place servers on a circular hash ring. Each key maps to the next server clockwise on the ring. Adding/removing a server only remaps the keys between that server and its predecessor — approximately 1/N of total keys.</p>
+
+      <ul class="pl">
+        <li><strong>Virtual nodes (vnodes):</strong> Each physical server gets K positions on the ring (K=100-200 typical). Without vnodes, load distribution is uneven — some servers get more ring space. Vnodes ensure each physical server handles ~1/N of keys even when servers have different capacities.</li>
+        <li><strong>Hot key problem:</strong> Consistent hashing doesn't solve hot keys. If one key gets 10x the traffic, the one server holding it gets 10x load. Mitigate with key replication or local caching.</li>
+        <li><strong>When a server fails:</strong> Its keys remap to the next server — that server suddenly gets 2x load. Combined with the cache miss spike hitting your database, this can cascade. Pre-warming the successor node helps.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-edge">Edge Case</span>
+      <div class="q-text">How do you handle the "thundering herd" problem? Give concrete solutions.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">The thundering herd: a cache entry expires, 10,000 requests arrive simultaneously, all cache-miss, all hit your database at once. Database gets 10,000 queries for the same data. This can take down a healthy database in seconds.</p>
+
+      <ul class="pl">
+        <li><strong>Mutex/Lock-based refresh:</strong> First cache-miss acquires a distributed lock, fetches from DB, populates cache, releases lock. Other requests wait, then read from cache. Works, but adds latency for waiting requests. Use short lock TTLs (1-2 seconds).</li>
+        <li><strong>Probabilistic early expiration (XFetch):</strong> Instead of expiring at time T, start probabilistically refreshing before T based on how expensive the recomputation is. This proactively refreshes before expiry, avoiding the burst entirely. No thundering herd — just smooth background refresh.</li>
+        <li><strong>Cache-aside with "stale while revalidate":</strong> Serve the stale value to users immediately. Asynchronously trigger one background refresh. Users get fast (slightly stale) responses, database gets one query. Trade freshness for availability.</li>
+        <li><strong>Jitter on TTL:</strong> Instead of setting all cache entries to expire in 60 seconds, set them to 55–65 seconds randomly. This spreads expirations across time, preventing synchronized mass expiration.</li>
+      </ul>
+
+      <div class="callout red">
+        <strong>Critical edge case:</strong> If your lock itself fails (lock server down, network partition), all requests bypass the lock and hit the DB anyway. Your mutex solution needs a fallback — serve stale data if lock acquisition fails, rather than hitting the DB unprotected.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   02 — API DESIGN
+══════════════════════════════════════ -->
+<section class="sec" id="apis">
+  <div class="sec-header">
+    <span class="sec-number">02</span>
+    <h2 class="sec-title">API Design & REST vs gRPC</h2>
+    <span class="tag t-arch">Architecture</span>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">REST vs GraphQL vs gRPC — when do you use each and why?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Each protocol optimizes for a different constraint. Senior engineers choose based on <strong>concrete requirements</strong>, not trends.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Aspect</th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr></thead>
+        <tbody>
+          <tr><td>Transport</td><td>HTTP/1.1, HTTP/2</td><td>HTTP/1.1, HTTP/2</td><td>HTTP/2 only</td></tr>
+          <tr><td>Payload format</td><td>JSON / XML</td><td>JSON</td><td>Protocol Buffers (binary)</td></tr>
+          <tr><td>Typing</td><td>None (convention)</td><td>Schema-typed</td><td>Strongly typed via .proto</td></tr>
+          <tr><td>Over/underfetching</td><td>Common problem</td><td>Client specifies fields</td><td>Defined by service contract</td></tr>
+          <tr><td>Browser support</td><td>Native</td><td>Native</td><td>Needs grpc-web proxy</td></tr>
+          <tr><td>Performance</td><td>Good</td><td>Good</td><td>Excellent (10x smaller payload)</td></tr>
+          <tr><td>Best for</td><td>Public APIs, simple services</td><td>Complex client data needs</td><td>Internal microservices</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">Edge Cases</div>
+      <ul class="pl">
+        <li><strong>GraphQL N+1 problem:</strong> Query for 100 posts + each post's author makes 101 DB queries. Solution: DataLoader batching (groups all author IDs, fires one query). Every GraphQL implementation needs this or it's a performance disaster.</li>
+        <li><strong>GraphQL DoS via deeply nested queries:</strong> A malicious client sends a query 100 levels deep — it's valid GraphQL but exponentially expensive. Implement query depth limiting, query complexity scoring, and rate limiting per query cost.</li>
+        <li><strong>gRPC error handling:</strong> gRPC has its own status codes (NOT HTTP codes). Map business errors to gRPC status codes correctly. <code>NOT_FOUND</code>, <code>ALREADY_EXISTS</code>, <code>PERMISSION_DENIED</code> are different from HTTP 404/409/403 in subtle ways. Don't just pass HTTP codes through.</li>
+        <li><strong>REST PATCH vs PUT semantics:</strong> PUT replaces the entire resource (omitted fields become null/default). PATCH partially updates. Most APIs use PATCH incorrectly as a "selective PUT" without following RFC 6902 (JSON Patch) — be precise about what you mean.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">How do you design an idempotent API? Why does it matter for payment systems?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">An idempotent operation can be performed multiple times with the <strong>same result as once</strong>. Network failures cause retries. Without idempotency, a retry charges a user twice, sends a notification twice, or creates duplicate orders.</p>
+      <p class="ans-body"><strong>HTTP method idempotency:</strong> GET, PUT, DELETE are idempotent by spec. POST and PATCH are not. However, HTTP spec idempotency is about state — <code>DELETE /user/1</code> twice should return the same final state (user deleted), even if the second call returns 404.</p>
+
+      <p class="ans-body"><strong>Idempotency keys:</strong> Client generates a UUID per logical operation and sends it as a header (<code>Idempotency-Key: uuid</code>). Server stores the key + response in a short-lived store (Redis, TTL 24h). On duplicate request with same key, return the stored response immediately without re-executing. Stripe, PayPal, and most payment APIs require this.</p>
+
+      <div class="edge-label">Critical Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Key collision from client bugs:</strong> If a client reuses an idempotency key for a different operation (bug), you return the wrong response. Scope keys to user+endpoint+key. Detect and reject key reuse with different request bodies.</li>
+        <li><strong>Race condition on first request:</strong> Two concurrent requests with the same key arrive simultaneously. Both miss the cache. Both execute. Charge twice. Solution: distributed lock on the key for the duration of execution. Only release after caching the result.</li>
+        <li><strong>Partial success:</strong> Payment authorized but database write failed. On retry, payment would be authorized again. Solution: check your external system state before re-executing (query Stripe for existing charge with your reference ID). External idempotency keys at the payment provider level are separate from your API idempotency keys.</li>
+        <li><strong>Key expiry vs business requirements:</strong> If TTL is 24h but a retry happens after 25h, you re-execute. For payments, this is a bug. Some systems need infinite idempotency (check your DB for existing record by business key, not just the idempotency key cache).</li>
+      </ul>
+
+      <pre data-lang="pseudo"><code><span class="fn">handlePayment</span>(idempotencyKey, amount, userId):
+  lock = <span class="fn">acquireDistributedLock</span>(idempotencyKey)
+  cached = redis.<span class="fn">get</span>(idempotencyKey)
+  <span class="kw">if</span> cached: <span class="kw">return</span> cached                     <span class="cm">// duplicate</span>
+  
+  existing = db.<span class="fn">findPayment</span>(idempotencyKey)    <span class="cm">// check DB too</span>
+  <span class="kw">if</span> existing: 
+    redis.<span class="fn">set</span>(idempotencyKey, existing, TTL=24h)
+    <span class="kw">return</span> existing
+  
+  result = stripe.<span class="fn">charge</span>(amount, userId, idempotencyKey)
+  db.<span class="fn">savePayment</span>(idempotencyKey, result)
+  redis.<span class="fn">set</span>(idempotencyKey, result, TTL=24h)
+  lock.<span class="fn">release</span>()
+  <span class="kw">return</span> result</code></pre>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">How do you implement API rate limiting? What are the different algorithms?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Rate limiting protects your service from abuse and overload. Four main algorithms — each with different tradeoffs.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Algorithm</th><th>How it works</th><th>Pros</th><th>Cons</th></tr></thead>
+        <tbody>
+          <tr><td>Fixed Window</td><td>Count requests per N-second window</td><td>Simple to implement</td><td><strong>Edge burst:</strong> 2x limit at window boundary</td></tr>
+          <tr><td>Sliding Window Log</td><td>Store timestamp of each request; count in last N seconds</td><td>Precise</td><td>High memory (store every timestamp)</td></tr>
+          <tr><td>Sliding Window Counter</td><td>Blend current + previous window counts</td><td>Memory efficient, accurate</td><td>Slightly approximate</td></tr>
+          <tr><td>Token Bucket</td><td>Bucket fills at fixed rate; requests consume tokens</td><td>Allows controlled bursts</td><td>Complex; burst can still overwhelm downstream</td></tr>
+          <tr><td>Leaky Bucket</td><td>Requests drain at fixed rate regardless of arrival</td><td>Smooth output rate</td><td>Drops bursts; poor for bursty but valid traffic</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Distributed rate limiting:</strong> Single Redis instance creates a bottleneck. Use Redis Cluster or a sliding window algorithm that works with approximate counters via Redis INCR + EXPIRE. Each app server can't just track locally or users can multiply their limit by the number of servers.</li>
+        <li><strong>Rate limit by what?</strong> IP? User ID? API key? IP-based is easily bypassed (VPNs, NAT). User ID-based is accurate but requires auth before limiting. API key-based is the industry standard for external APIs. Use layered limits: global IP limit + per-user limit.</li>
+        <li><strong>Rate limit headers:</strong> Always return <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>. Return <code>Retry-After</code> on 429. Clients that don't get this information will retry aggressively and make the problem worse.</li>
+        <li><strong>What happens when Redis is down?</strong> Your rate limiter fails open (allow all) or fails closed (block all). Failing open is safer for availability — a brief window of unthrottled traffic is better than a complete outage. Document this explicitly.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   03 — MICROSERVICES
+══════════════════════════════════════ -->
+<section class="sec" id="microservices">
+  <div class="sec-header">
+    <span class="sec-number">03</span>
+    <h2 class="sec-title">Microservices & Distributed Systems</h2>
+    <span class="tag t-arch">Architecture</span>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">How do you handle distributed transactions? Explain 2PC vs Saga pattern.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">In a monolith, a database transaction is ACID. In microservices, a "transaction" spans multiple services with separate databases. There is no distributed ACID — you must choose your consistency model explicitly.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card red-card">
+          <div class="vs-label">2-Phase Commit (2PC) — Avoid</div>
+          <p>Phase 1: Coordinator asks all participants "can you commit?" — each locks resources and replies yes/no. Phase 2: If all say yes, coordinator sends commit. If any says no, sends rollback. <strong>Problem:</strong> If the coordinator crashes after Phase 1 but before Phase 2, participants hold locks indefinitely. Blocking protocol. Poor availability, poor performance. Use only when you absolutely need ACID across services (rare).</p>
+        </div>
+        <div class="vs-card green-card">
+          <div class="vs-label">Saga Pattern — Preferred</div>
+          <p>A saga is a sequence of local transactions. Each step publishes an event triggering the next. If step N fails, compensating transactions run steps N-1, N-2, ... in reverse to undo. <strong>No locks held across services.</strong> Eventually consistent. Each step has a compensating transaction defined upfront. This is how Uber, Netflix, and Amazon handle distributed workflows.</p>
+        </div>
+      </div>
+
+      <p class="ans-body"><strong>Choreography vs Orchestration Sagas:</strong> In choreography, each service listens for events and decides what to do next (decentralized, complex to debug). In orchestration, a central saga orchestrator tells each service what to do (easier to track, single point of failure).</p>
+
+      <div class="edge-label">Saga Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Compensating transactions must be idempotent:</strong> If the compensation fails and retries, running it twice must produce the same result as once. Design compensations as carefully as forward transactions.</li>
+        <li><strong>Pivot transaction:</strong> The point of no return. Before it, you can rollback. After it, the saga must complete forward (because the effect is visible to the outside world — e.g., email sent, payment charged).</li>
+        <li><strong>Out-of-order events:</strong> In choreography, compensating events might arrive before forward events due to message ordering. Services must handle "I haven't processed the thing you're asking me to undo yet." Design for this with idempotent state machines.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">What is the circuit breaker pattern? When does it open/close and why?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">When Service A calls Service B, and B is slow or down, A's threads pile up waiting. Eventually A runs out of connection pool, thread pool, or memory — and A goes down too. This is <strong>cascading failure</strong>. The circuit breaker prevents it.</p>
+
+      <p class="ans-body">A circuit breaker wraps calls to a dependency. It tracks failure rate over a time window. When failures exceed a threshold (e.g., 50% of calls in the last 10 seconds), it <strong>opens</strong> — subsequent calls fail immediately without hitting the dependency. After a configured timeout, it moves to <strong>half-open</strong>: allow one probe request. If it succeeds, circuit closes. If it fails, it opens again.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>State</th><th>Behavior</th><th>Transition condition</th></tr></thead>
+        <tbody>
+          <tr><td>Closed</td><td>Normal operation, track failures</td><td>Failure rate exceeds threshold → Open</td></tr>
+          <tr><td>Open</td><td>Fail fast, no calls to dependency</td><td>After timeout → Half-Open</td></tr>
+          <tr><td>Half-Open</td><td>Allow one trial call</td><td>Success → Closed | Failure → Open</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">Edge Cases</div>
+      <ul class="pl">
+        <li><strong>What counts as a failure?</strong> Timeout? 5xx? 4xx? Network error? Be precise. A 404 is not a service failure — don't let it trip your circuit. A 503 is. Configure failure predicates carefully.</li>
+        <li><strong>Slow calls vs failed calls:</strong> A dependency that responds in 30 seconds is worse than one that returns 500 immediately. Slow responses tie up threads. Configure both error rate AND latency percentile thresholds (e.g., p95 > 3s = failure).</li>
+        <li><strong>Fallback strategy:</strong> When the circuit is open, what do you return? Options: cached stale data, degraded response (fewer features), error to user, default value. Each has different UX implications. Define fallback per circuit.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-edge">Edge Case</span>
+      <div class="q-text">Explain the "dual write" problem and how to solve it.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">You need to write to both a database and a message queue (or cache, or search index). If you write to DB then the queue write fails — your event is lost. If you write to queue first and DB write fails — you've emitted an event for data that doesn't exist.</p>
+      <p class="ans-body"><strong>Three solutions, increasing complexity:</strong></p>
+
+      <ul class="pl">
+        <li><strong>Outbox pattern (best for correctness):</strong> Write to DB and an "outbox" table in the same transaction. A separate poller reads the outbox and publishes to the queue, then marks as sent. Atomicity within the DB transaction guarantees no dual-write inconsistency. Used by Netflix, Debezium, and most serious architectures.</li>
+        <li><strong>Change Data Capture (CDC):</strong> Capture DB write-ahead log (Postgres WAL, MySQL binlog) and stream changes to Kafka. No application-level outbox needed — the DB log IS the source of truth. Debezium implements this. Zero impact on application code, but operational complexity of CDC infrastructure.</li>
+        <li><strong>Transactional messaging (if queue supports it):</strong> Some queues (IBM MQ, some Kafka configs) support transactions spanning the DB. Complex, not universally supported.</li>
+      </ul>
+
+      <div class="callout red">
+        <strong>What NOT to do:</strong> Write to DB, commit, then write to queue. Between those two operations you can crash. This is the most common dual-write mistake and it causes silent data loss in production. It looks fine 99.99% of the time until a deployment at peak traffic.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   04 — MESSAGING
+══════════════════════════════════════ -->
+<section class="sec" id="messaging">
+  <div class="sec-header">
+    <span class="sec-number">04</span>
+    <h2 class="sec-title">Messaging & Event-Driven Architecture</h2>
+    <span class="tag t-arch">Architecture</span>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Kafka deep dive: partitions, consumer groups, offset management, and guaranteed delivery.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Kafka is a <strong>distributed, partitioned, replicated commit log</strong>. Not a traditional message queue — messages persist after consumption, enabling replay, multiple consumers, and event sourcing.</p>
+
+      <p class="ans-body"><strong>Partitions:</strong> A topic is divided into N partitions. Each partition is an ordered, immutable log. Messages within a partition are ordered; across partitions, ordering is not guaranteed. Producers choose which partition via key hashing (same key → same partition → ordered delivery for that key) or round-robin (no key → balanced load, no ordering guarantee).</p>
+
+      <p class="ans-body"><strong>Consumer groups:</strong> Each consumer group tracks its own offset per partition independently. Multiple consumer groups can consume the same topic without affecting each other — this is the "broadcast" capability. Within a group, each partition is assigned to exactly one consumer (no duplicate processing). More consumers than partitions = idle consumers.</p>
+
+      <div class="edge-label">Delivery Guarantees — The Hard Part</div>
+      <ul class="pl">
+        <li><strong>At-most-once:</strong> Commit offset before processing. If consumer crashes after commit but before processing, message is lost. Fastest, weakest guarantee.</li>
+        <li><strong>At-least-once:</strong> Commit offset after successful processing. If consumer crashes after processing but before commit, message is reprocessed on restart. <strong>Your consumers must be idempotent.</strong> This is the default mode.</li>
+        <li><strong>Exactly-once:</strong> Available since Kafka 0.11 using transactional producers and the idempotent producer API. Producer assigns sequence numbers; broker deduplicates. Works within Kafka (Kafka → Kafka). Kafka → external DB exactly-once requires the outbox/transactional pattern.</li>
+      </ul>
+
+      <div class="edge-label">Operational Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Consumer lag:</strong> Producer writes faster than consumers read. Offset lag grows. First symptom: increased message latency. If lag exceeds log retention, old messages are deleted before consumption — silent data loss. Monitor consumer lag as a primary metric. Alert before lag approaches retention limit.</li>
+        <li><strong>Rebalancing storms:</strong> When a consumer joins or leaves a group, Kafka reassigns partitions. During rebalancing, no messages are processed. Frequent rebalancing (due to consumer crashes or slow processing triggering heartbeat timeout) causes processing gaps. Tune <code>session.timeout.ms</code> and <code>max.poll.interval.ms</code> carefully. Use cooperative/incremental rebalancing (Kafka 2.4+).</li>
+        <li><strong>Poison pill messages:</strong> A malformed message causes a consumer to crash on every attempt. The consumer never commits the offset, restarts, and crashes again on the same message forever. Solution: dead letter queue — after N failures, send to a DLQ topic and commit the offset. Never let one bad message stop all processing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Kafka vs RabbitMQ — when to use each?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <div class="vs-grid">
+        <div class="vs-card amber-card">
+          <div class="vs-label">Use Kafka when...</div>
+          <p>You need <strong>high throughput</strong> (millions of msgs/sec), <strong>replay capability</strong> (reprocess historical events), <strong>multiple consumer groups</strong> reading the same stream, or <strong>event sourcing</strong>. Kafka is a durable log — data persists beyond consumption. Stream processing (Flink, ksqlDB) reads from Kafka. Audit logs, analytics pipelines, event sourcing.</p>
+        </div>
+        <div class="vs-card blue-card">
+          <div class="vs-label">Use RabbitMQ when...</div>
+          <p>You need <strong>complex routing</strong> (topic exchanges, header-based routing), <strong>per-message TTL/priority</strong>, <strong>true message queuing semantics</strong> (messages deleted after consumption), or <strong>request-reply patterns</strong>. RabbitMQ excels at task queues where each job is processed by one worker and then gone. Celery uses RabbitMQ for exactly this.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   05 — SQL DEEP DIVE
+══════════════════════════════════════ -->
+<section class="sec" id="databases">
+  <div class="sec-header">
+    <span class="sec-number">05</span>
+    <h2 class="sec-title">SQL Deep Dive</h2>
+    <span class="tag t-db">Database</span>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Explain database indexing deeply. B-tree vs hash index. When does an index hurt?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">An index is a separate data structure that maps column values to row locations, enabling fast lookups without full table scans. Every index has a cost: additional storage, slower writes (every INSERT/UPDATE/DELETE must update all indexes on the table).</p>
+
+      <div class="vs-grid">
+        <div class="vs-card green-card">
+          <div class="vs-label">B-Tree Index (default)</div>
+          <p><strong>Balanced tree structure.</strong> Supports equality, range queries, ORDER BY, and prefix matching. O(log N) lookup. Most queries use B-trees. Works for: <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>LIKE 'abc%'</code> (prefix), <code>IS NULL</code>.</p>
+        </div>
+        <div class="vs-card blue-card">
+          <div class="vs-label">Hash Index</div>
+          <p><strong>Hash map structure.</strong> O(1) equality lookup — faster than B-tree for pure equality. But <strong>cannot do range queries, sorting, or prefix matching</strong>. Only use for exact equality on high-cardinality columns (user IDs, UUIDs). PostgreSQL's hash indexes are WAL-logged since v10 (previously unsafe).</p>
+        </div>
+      </div>
+
+      <div class="edge-label">When Indexes Hurt — Interviewers Love This</div>
+      <ul class="pl">
+        <li><strong>Low cardinality columns:</strong> Index on a boolean column with 50% true/50% false is often ignored by the query planner — a full table scan is faster because the index would select half the table anyway. Index selectivity matters.</li>
+        <li><strong>Write-heavy tables:</strong> A table with 20 indexes requires 20 index updates on every INSERT. For high-write tables (event logs, metrics), this kills write throughput. Index only what you actually query.</li>
+        <li><strong>Index on function result:</strong> <code>WHERE LOWER(email) = 'x'</code> does NOT use an index on <code>email</code>. The function prevents index usage. Use a functional/expression index: <code>CREATE INDEX ON users (LOWER(email))</code>.</li>
+        <li><strong>Leading column of composite index:</strong> A composite index on (A, B, C) helps queries filtering on A, or A+B, or A+B+C. It does NOT help queries filtering only on B or C. Column order in composite indexes is critical.</li>
+        <li><strong>Index bloat:</strong> Heavily updated tables accumulate dead index entries. VACUUM (Postgres) cleans these up, but if VACUUM can't keep up, index scans slow down due to visiting dead tuples. Monitor index bloat in production.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Explain PostgreSQL MVCC. What are transaction isolation levels and their tradeoffs?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">MVCC (Multi-Version Concurrency Control): instead of locking rows when reading, PostgreSQL creates new <strong>versions</strong> of rows on write. Each transaction sees a snapshot of the database as it existed when the transaction started. Readers never block writers; writers never block readers.</p>
+
+      <p class="ans-body"><strong>How it works:</strong> Each row has hidden <code>xmin</code> (created by transaction N) and <code>xmax</code> (deleted/updated by transaction M) columns. When your transaction starts, it gets a snapshot of which transactions are committed. You only see rows where <code>xmin</code> is committed and <code>xmax</code> is not committed yet.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Isolation Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td>Read Uncommitted</td><td>✗ Possible</td><td>✗ Possible</td><td>✗ Possible</td><td>Never in Postgres (acts as Read Committed)</td></tr>
+          <tr><td>Read Committed (default)</td><td>Safe</td><td>✗ Possible</td><td>✗ Possible</td><td>Most OLTP workloads</td></tr>
+          <tr><td>Repeatable Read</td><td>Safe</td><td>Safe</td><td>Safe (in PG)</td><td>Financial reports, consistent snapshots</td></tr>
+          <tr><td>Serializable</td><td>Safe</td><td>Safe</td><td>Safe</td><td>Strict correctness (bank transfers, inventory)</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">MVCC Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Transaction ID wraparound:</strong> Postgres uses 32-bit transaction IDs. After 2 billion transactions, they wrap around — Postgres can no longer determine which transactions are older. This causes catastrophic data loss if not caught. VACUUM prevents this by freezing old rows. Monitor transaction ID age. This has taken down production databases at Mailchimp and others.</li>
+        <li><strong>Table bloat from MVCC:</strong> Dead row versions accumulate until VACUUM cleans them. On high-update tables (like a status column on a jobs table), the table can grow to 10x its logical size. Monitor table bloat, tune autovacuum aggressively for hot tables.</li>
+        <li><strong>Serialization failures:</strong> Serializable isolation uses SSI (Serializable Snapshot Isolation). When the database detects a serialization conflict, it aborts one transaction with error 40001. Your application MUST retry on this error. If you don't retry, you silently lose transactions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-edge">Edge Case</span>
+      <div class="q-text">N+1 query problem — what is it, how do you detect it, how do you fix it?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">You query for N records, then for each record you query again. Result: N+1 database queries for what should be one or two queries. At N=1000, this turns a 10ms endpoint into a 10-second one.</p>
+      <p class="ans-body">Classic example: fetch 100 blog posts (1 query), then for each post, fetch its author (100 queries). Total: 101 queries instead of 2.</p>
+
+      <ul class="pl">
+        <li><strong>Detection:</strong> Log slow requests and count SQL queries per request. Anything with more than 5-10 queries for a single response is suspect. Tools: Django Debug Toolbar, Bullet gem (Rails), Hibernate's query logging, APM tools (Datadog, NewRelic) that show query count per trace.</li>
+        <li><strong>Fix — eager loading / JOIN:</strong> Fetch posts and authors in one query with a JOIN, or use your ORM's eager loading (<code>include</code> in Rails, <code>select_related</code> in Django, <code>findAll({ include: Author })</code> in Sequelize).</li>
+        <li><strong>Fix — DataLoader batching:</strong> Collect all needed IDs, fire one batched query (<code>SELECT * FROM authors WHERE id IN (1,2,3...N)</code>), distribute results. Used in GraphQL. Requires async batching infrastructure.</li>
+        <li><strong>Edge case — "solved" N+1 becomes N+1 again:</strong> You fix the eager load for page 1. Then product adds a new related entity to the response. The N+1 returns. Add query count assertions in integration tests: fail if a request makes more than X queries. This catches regressions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">How do you handle database migrations in production without downtime?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">The wrong way: write your migration, deploy, hope it finishes fast. The right way: every migration must be safe to run on a live, production database with live traffic.</p>
+
+      <ul class="pl">
+        <li><strong>Expand-contract pattern (Blue-Green migrations):</strong> Phase 1 (Expand): Add new column as nullable, add new code that writes to both old and new. Phase 2 (Migrate): Backfill old data to new column in batches. Phase 3 (Contract): Remove old column once code no longer reads it. Never do all three in one deployment.</li>
+        <li><strong>Never lock tables in production:</strong> <code>ALTER TABLE ... ADD COLUMN DEFAULT value</code> in old Postgres rewrites the entire table. In Postgres 11+, adding a column with a non-volatile default is instant. Adding a volatile default (NOW()) still rewrites. Use <code>CREATE INDEX CONCURRENTLY</code> instead of <code>CREATE INDEX</code> — concurrent index creation doesn't hold a write lock.</li>
+        <li><strong>Batched backfills:</strong> Never run <code>UPDATE users SET new_col = compute(old_col)</code> on a 50M row table in one transaction. This locks the table, fills the WAL, and blocks replication. Batch it: update 1000 rows at a time with a sleep between batches.</li>
+        <li><strong>Backwards-compatible deployments:</strong> Your new code must run against the old schema (before migration) AND the new schema (after migration). Deploy code first, run migration, then remove compatibility shims. This enables rollback — if new code is broken, roll back the deploy without needing to reverse the migration.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   06 — NOSQL
+══════════════════════════════════════ -->
+<section class="sec" id="nosql">
+  <div class="sec-header">
+    <span class="sec-number">06</span>
+    <h2 class="sec-title">NoSQL & When to Use It</h2>
+    <span class="tag t-db">Database</span>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">When do you choose MongoDB/document DB over PostgreSQL? When is that the wrong choice?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">This is a values question — interviewers want to see you reason from requirements, not from hype. There are legitimate reasons for document DBs and common cases where they're the wrong call.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card green-card">
+          <div class="vs-label">Document DB makes sense when...</div>
+          <p>Data is genuinely document-shaped with variable schema per record (product catalog where electronics have different fields than clothing). You're storing semi-structured data (user-uploaded JSON configs, CMS content). Schema evolves rapidly and field-level migrations are burdensome. Data access patterns almost always retrieve the full document.</p>
+        </div>
+        <div class="vs-card red-card">
+          <div class="vs-label">Document DB is the wrong choice when...</div>
+          <p>You need multi-document ACID transactions (financial records, inventory). Your data is highly relational and you need complex JOINs. You have strict consistency requirements. You need strong schema enforcement to prevent data corruption. You're choosing it because "it scales better" — that's a myth; Postgres scales further than most applications need.</p>
+        </div>
+      </div>
+
+      <div class="callout red">
+        <strong>The "MongoDB scales better" myth:</strong> Postgres with proper indexing, read replicas, and connection pooling handles millions of requests per second. Companies like Instagram ran on Postgres at massive scale. MongoDB's horizontal sharding adds operational complexity that most teams aren't ready for. Don't optimize for scale you don't have.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Explain Cassandra's data model. Why must you design tables around queries, not entities?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Cassandra has <strong>no JOINs, no ad-hoc queries, no secondary indexes you can rely on at scale</strong>. Every table is a denormalized, pre-sorted view optimized for exactly one access pattern. This is the opposite of relational design.</p>
+
+      <p class="ans-body"><strong>Partition key + Clustering key:</strong> The partition key determines which node stores the data (consistent hashing). The clustering key determines sort order within a partition. A Cassandra row is fetched by partition key in O(1); rows within a partition are stored sorted by clustering key (fast range scans).</p>
+
+      <p class="ans-body">Example: "Get all messages in a conversation, sorted by time" → Table: <code>messages_by_conversation</code> with partition key <code>conversation_id</code> and clustering key <code>created_at DESC</code>. All messages for that conversation live on one node, sorted. One query.</p>
+
+      <div class="edge-label">Cassandra Edge Cases</div>
+      <ul class="pl">
+        <li><strong>Hot partitions:</strong> If your partition key is a date (all today's events in one partition), one node handles all writes. This creates a hotspot. Use time buckets + user ID: partition by <code>(user_id, date_bucket)</code> to distribute.</li>
+        <li><strong>Tombstones:</strong> Deletes in Cassandra are not immediate — they write a "tombstone" marker. If you delete many rows and then scan the partition, Cassandra must scan past tombstones. Too many tombstones (time-series with frequent deletes) can cause timeouts and GC pressure. Use TTL on inserts instead of explicit deletes where possible.</li>
+        <li><strong>Lightweight transactions (LWT):</strong> Cassandra's IF NOT EXISTS / IF condition provides conditional writes via Paxos. They're much slower (~4x) than normal writes and reduce throughput. Use sparingly — only where you truly need compare-and-swap semantics.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   07 — CACHING
+══════════════════════════════════════ -->
+<section class="sec" id="caching">
+  <div class="sec-header">
+    <span class="sec-number">07</span>
+    <h2 class="sec-title">Caching Strategies</h2>
+    <span class="tag t-perf">Performance</span>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Cache invalidation strategies — "the hardest problem in CS." Explain each and their failure modes.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Phil Karlton: "There are only two hard problems in computer science: cache invalidation and naming things." Cache invalidation is hard because stale data causes incorrect behavior, but aggressive invalidation destroys the cache's value.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Strategy</th><th>How it works</th><th>Failure mode</th></tr></thead>
+        <tbody>
+          <tr><td>TTL (expire)</td><td>Cache entry expires after N seconds</td><td>Stale for up to TTL duration. Too short = cache thrash. Too long = stale data in incidents.</td></tr>
+          <tr><td>Write-through</td><td>Write to cache AND DB in same operation</td><td>Cache may not be warmed for keys not yet read. Write latency increases. If DB write fails after cache write — inconsistency.</td></tr>
+          <tr><td>Write-behind (async)</td><td>Write to cache immediately, async write to DB</td><td>Data loss if cache crashes before DB write. Inconsistency if multiple servers write same key concurrently.</td></tr>
+          <tr><td>Cache-aside (lazy)</td><td>Read: check cache, miss → read DB → populate cache</td><td>Cache miss penalty. Race condition: two reads miss simultaneously, both populate (wasted work, but correct). Data deleted from DB may remain in cache until TTL.</td></tr>
+          <tr><td>Event-driven invalidation</td><td>DB change fires event → cache invalidated</td><td>Event delivery failure → stale cache. Event processing order matters (invalidate must happen after DB commit).</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">The Nasty Race Condition</div>
+      <p class="ans-body">Thread A reads user → DB miss → begins populating cache. Thread B updates user in DB. Thread A completes and writes OLD data to cache. Result: cache has stale data, won't expire until TTL. Solution: use cache versioning or conditional SET (SET only if not exists, or compare-and-swap on version).</p>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Redis deep dive — data structures, persistence, clustering, and when Redis is NOT the answer.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Redis is not just a cache. It's a data structure server. Knowing which data structure to use for which problem is the mark of experience.</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Structure</th><th>Use case</th><th>Key command</th></tr></thead>
+        <tbody>
+          <tr><td>String</td><td>Cache, counters, sessions, distributed locks</td><td>GET/SET/INCR/SETNX</td></tr>
+          <tr><td>Hash</td><td>User sessions, product attributes</td><td>HGET/HSET/HGETALL</td></tr>
+          <tr><td>List</td><td>Job queues, activity feeds, recent items</td><td>LPUSH/RPOP/LRANGE</td></tr>
+          <tr><td>Set</td><td>Unique visitors, tags, friend lists</td><td>SADD/SMEMBERS/SINTER</td></tr>
+          <tr><td>Sorted Set</td><td>Leaderboards, rate limiting, priority queues</td><td>ZADD/ZRANGE/ZRANGEBYSCORE</td></tr>
+          <tr><td>HyperLogLog</td><td>Approximate unique count (saves 99% memory vs Set)</td><td>PFADD/PFCOUNT</td></tr>
+          <tr><td>Stream</td><td>Event log, Kafka-like messaging</td><td>XADD/XREAD/XGROUP</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">When Redis Is NOT the Answer</div>
+      <ul class="pl">
+        <li><strong>Data you can't afford to lose:</strong> Redis AOF + RDB persistence helps but has lag. During a crash, you can lose up to 1 second of data (AOF every second). For financial transactions or user data, Redis is cache/auxiliary, not source of truth.</li>
+        <li><strong>Datasets larger than RAM:</strong> Redis requires all data to fit in memory (with Redis on Flash as enterprise exception). A 500GB dataset in Redis means a 500GB RAM requirement. Use a database with disk storage for large datasets.</li>
+        <li><strong>Redis Cluster limitations:</strong> Multi-key operations (MGET, transactions) only work if all keys are on the same slot. In cluster mode, <code>MGET user:1 user:2</code> may fail if they're on different nodes. Use hash tags (<code>{user}:1</code>) to colocate keys — but this can create hot slots.</li>
+        <li><strong>Distributed locks — the Redlock controversy:</strong> Redis single-instance locks fail if the master crashes after granting a lock but before replication. Redlock (multiple instances) has known safety issues under network partitions (Martin Kleppmann's critique). For critical locks, use etcd or Zookeeper instead.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   08 — SCALING
+══════════════════════════════════════ -->
+<section class="sec" id="scaling">
+  <div class="sec-header">
+    <span class="sec-number">08</span>
+    <h2 class="sec-title">Scaling & Load Balancing</h2>
+    <span class="tag t-perf">Performance</span>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Database read replicas — how do they work, consistency tradeoffs, and what breaks silently?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Read replicas replicate data from the primary (async in most setups). Reads scale horizontally. But async replication means replicas can be seconds behind — and your application must be designed to tolerate this.</p>
+
+      <ul class="pl">
+        <li><strong>Replication lag:</strong> A user updates their profile. If you immediately redirect the GET to a read replica, they might see their old profile. Classic symptom: "I just changed X and it didn't save." Solution: for writes followed immediately by reads of the same data, route both to primary (or use the same DB connection). Alternatively, add a brief delay before reading from replica for recently-written data.</li>
+        <li><strong>"Read your own writes" consistency:</strong> After a user writes, ensure they can read that write. Solutions: always read from primary after any write within the same session, track the replication position and wait until the replica catches up, or use a version token.</li>
+        <li><strong>Replica failover:</strong> When the primary fails and a replica is promoted, there's a window where neither is primary. All writes fail. Applications must handle this with retry + circuit breakers. Promotion time (in RDS: ~30s, Aurora: ~15s) determines your recovery time objective.</li>
+        <li><strong>Long-running queries on replicas:</strong> OLAP queries run on replicas to avoid impacting the primary. But a 10-minute analytics query holds back VACUUM, causes replica lag to grow, and can block replication slot advancement. Use separate analytics read replicas with different tuning (more work_mem, less strictness on lock timeouts).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Vertical vs horizontal scaling — decision framework and the traps.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-body"><strong>Vertical scaling (scale up):</strong> Bigger machine. More CPU, RAM, faster disk. Simple — no code changes. Limits: single point of failure, there's a maximum machine size, expensive at the top end, requires downtime for most cloud providers. Works until it doesn't.</p>
+      <p class="ans-body"><strong>Horizontal scaling (scale out):</strong> More machines. Requires stateless services (sessions in Redis, not in-process), consistent hashing for distributed caches, load balancers, service discovery. Complex but no single point of failure and effectively infinite scale.</p>
+
+      <div class="callout amber">
+        <strong>The trap:</strong> Teams prematurely go horizontal while their real bottleneck is a single unindexed query. Vertical scaling is almost always the right first move — it's cheaper, simpler, and faster. Optimize your DB queries, add proper indexes, increase connection pool sizes. Only go horizontal after profiling proves you've hit the vertical limit.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   09 — CONCURRENCY
+══════════════════════════════════════ -->
+<section class="sec" id="concurrency">
+  <div class="sec-header">
+    <span class="sec-number">09</span>
+    <h2 class="sec-title">Concurrency & Race Conditions</h2>
+    <span class="tag t-perf">Performance</span>
+  </div>
+
+  <!-- Q23 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">Optimistic vs pessimistic locking — when does each fail catastrophically?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">Two strategies for handling concurrent writes to the same data. Choose wrong and you either lose data silently or kill your throughput.</p>
+
+      <div class="vs-grid">
+        <div class="vs-card green-card">
+          <div class="vs-label">Optimistic Locking</div>
+          <p>No database lock held. Add a <code>version</code> (or <code>updated_at</code>) column. On update: <code>WHERE id = X AND version = N</code>. If 0 rows updated, someone else changed it first — retry or fail. <strong>Best for:</strong> low-contention scenarios (most web apps). Low overhead when conflicts are rare.</p>
+        </div>
+        <div class="vs-card amber-card">
+          <div class="vs-label">Pessimistic Locking</div>
+          <p>Acquire a DB lock before reading: <code>SELECT ... FOR UPDATE</code>. Holds lock until transaction commits. Other transactions wait or fail immediately (<code>NOWAIT</code>). <strong>Best for:</strong> high-contention scenarios (seat reservation, inventory reservation). Prevents conflicts but reduces concurrency.</p>
+        </div>
+      </div>
+
+      <div class="edge-label">When They Fail</div>
+      <ul class="pl">
+        <li><strong>Optimistic failure — high contention:</strong> 100 users try to book the last concert seat simultaneously. 99 get "version mismatch" and must retry. They all retry at the same time — 99 more conflicts. Retry storms can last seconds. Use pessimistic locking for inventory/seat reservation where contention is guaranteed.</li>
+        <li><strong>Pessimistic failure — deadlock:</strong> Transaction A locks Row 1 then Row 2. Transaction B locks Row 2 then Row 1. Both wait for each other forever (deadlock). Database detects and kills one transaction. Your application gets an error and must retry. Always acquire locks in a consistent order to prevent deadlocks.</li>
+        <li><strong>Optimistic failure — the ABA problem:</strong> Value is A. Thread 1 reads A. Thread 2 changes A→B→A. Thread 1's version check passes (version is same as when it read). But the value changed and changed back — semantically different data. Version counters solve this (version increments even if value returns to original).</li>
+        <li><strong>Lock timeout:</strong> Pessimistic lock held by a slow transaction causes all waiters to queue up. If the holding transaction takes 30 seconds (doing network calls inside a DB transaction — an antipattern), every user waiting for that row waits 30 seconds. Never do I/O inside a DB transaction holding a row lock.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   10 — SECURITY
+══════════════════════════════════════ -->
+<section class="sec" id="security">
+  <div class="sec-header">
+    <span class="sec-number">10</span>
+    <h2 class="sec-title">Security & Authentication</h2>
+    <span class="tag t-sec">Security</span>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">JWT deep dive — security pitfalls, token revocation problem, and when to use sessions instead.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">JWTs are stateless bearer tokens. The server doesn't need to store them — the signature proves validity. This statelessness is both the advantage and the core problem.</p>
+
+      <div class="edge-label">Security Pitfalls — Know Every One</div>
+      <ul class="pl">
+        <li><strong>Algorithm confusion attack (alg:none):</strong> Early JWT libraries accepted <code>"alg":"none"</code> in the header — meaning no signature verification. An attacker crafts a token with any payload and no signature. Modern libraries reject this, but always explicitly specify which algorithms you accept. Never let the client dictate the algorithm.</li>
+        <li><strong>HS256 vs RS256:</strong> HS256 uses a shared secret — if anyone knowing the secret can forge tokens. RS256 uses a private key to sign, public key to verify. In microservices, every service gets the public key to verify but only the auth service has the private key. Much better trust model.</li>
+        <li><strong>Token revocation — the unsolvable problem:</strong> JWTs are valid until expiry. You cannot "log out" a JWT-authenticated user if the token is stolen — the token is valid until it expires. Solutions: (a) short expiry (5-15 min) + refresh tokens; (b) revocation list in Redis that all services check (but this adds state and latency, defeating the statelessness benefit); (c) switch to sessions for use cases requiring instant revocation.</li>
+        <li><strong>Storing tokens in browser:</strong> LocalStorage is accessible to any JS on the page (XSS risk). HttpOnly cookies are not accessible to JS (XSS safe) but vulnerable to CSRF. Use HttpOnly + SameSite=Strict cookies for JWT storage. Add CSRF tokens if you need cross-site protection.</li>
+        <li><strong>JWT secret leakage:</strong> If your HS256 secret is weak (short, dictionary-based), it can be brute-forced offline from a captured token. Use 256+ bit random secrets. Rotate secrets with a key version header so you can transition without instant logout of all users.</li>
+      </ul>
+
+      <div class="callout amber">
+        <strong>When to use sessions instead of JWT:</strong> If you need instant account termination (banned user must be logged out immediately), if you need to track active sessions per user, or if your microservices are internal-only (no cross-domain needs). Sessions with Redis are simpler and safer for these requirements. JWT's value is in cross-domain, cross-service authentication and reducing DB lookups per request.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">SQL injection — you know what it is, but explain how parameterized queries work at the DB driver level, and the edge cases that still allow injection.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">SQL injection is the #1 web vulnerability for decades. Most engineers know "use parameterized queries." Interviewers want to know <em>why they work</em> and the cases where they <em>don't</em>.</p>
+      <p class="ans-body"><strong>How parameterized queries work:</strong> The DB driver sends the SQL template and parameters separately. The database compiles the query plan with placeholders first, then binds the parameters as data — never as SQL code. <code>SELECT * FROM users WHERE id = $1</code> is compiled. Then <code>$1 = "1; DROP TABLE users"</code> is bound as a string value, not SQL. The parser never sees it as code.</p>
+
+      <div class="edge-label">When Parameterized Queries Don't Protect You</div>
+      <ul class="pl">
+        <li><strong>Dynamic table/column names:</strong> <code>SELECT * FROM {userInput}</code> — you cannot parameterize table names or column names. They must be in the query text. Solution: whitelist allowed values. Never interpolate user input into table/column positions.</li>
+        <li><strong>IN clause with dynamic list:</strong> <code>WHERE id IN ($1)</code> with a list of IDs requires generating <code>WHERE id IN ($1, $2, $3, ...)</code> dynamically. Some ORMs do this incorrectly. Verify your ORM generates parameterized IN clauses, not string concatenation.</li>
+        <li><strong>Second-order injection:</strong> User stores a payload like <code>'; DROP TABLE users; --</code> in the database safely (parameterized insert). Later, another query reads that value from the DB and uses it in a dynamic SQL string (e.g., a stored procedure). The value was stored safely but used unsafely later. Treat all values as untrusted, regardless of source.</li>
+        <li><strong>ORM bypasses:</strong> ORMs are safe for standard queries but have raw query escape hatches (<code>queryBuilder.whereRaw()</code>, Django's <code>.extra()</code>, etc.). Developers using raw query methods with user input bypass ORM protection. Audit all raw query usage.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">OAuth 2.0 — explain the authorization code flow vs client credentials, and common implementation mistakes.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-body"><strong>Authorization Code Flow (for user-delegated access):</strong> 1. User clicks "Login with Google." 2. Your app redirects to Google with client_id + redirect_uri + scope + state. 3. User authenticates with Google, grants permissions. 4. Google redirects to your redirect_uri with a short-lived <code>code</code>. 5. Your backend exchanges code for access_token + refresh_token (this exchange uses your client_secret — never exposed to the browser). 6. You use the access_token to call Google APIs on the user's behalf.</p>
+
+      <p class="ans-body"><strong>Client Credentials Flow (for machine-to-machine):</strong> Service authenticates with client_id + client_secret directly to auth server. Gets an access_token. No user involved. Used for backend service-to-service calls, scheduled jobs, backend APIs. Simpler — no redirect dance.</p>
+
+      <div class="edge-label">Common Implementation Mistakes</div>
+      <ul class="pl">
+        <li><strong>Missing state parameter:</strong> The <code>state</code> param prevents CSRF on the OAuth callback. Without it, an attacker can initiate an OAuth flow with your client and trick a user into completing it — linking the attacker's account to the victim's session. Always generate a random state, store in session, verify on callback.</li>
+        <li><strong>Not validating redirect_uri:</strong> If your OAuth server allows wildcard redirect_uris (<code>https://yourapp.com/*</code>), an attacker can steal auth codes by redirecting to <code>https://yourapp.com/attack</code>. Always use exact redirect_uri matching.</li>
+        <li><strong>Storing refresh tokens in LocalStorage:</strong> Refresh tokens are long-lived and grant new access tokens. Storing them in LocalStorage exposes them to XSS. Store in HttpOnly cookies. Treat refresh tokens like passwords.</li>
+        <li><strong>Not handling token expiry in background jobs:</strong> Access tokens expire (typically 1h). A long-running job that starts with a valid token will fail partway through. Implement proactive token refresh before expiry in background jobs.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   11 — RELIABILITY
+══════════════════════════════════════ -->
+<section class="sec" id="reliability">
+  <div class="sec-header">
+    <span class="sec-number">11</span>
+    <h2 class="sec-title">Reliability & Observability</h2>
+    <span class="tag t-sys">System</span>
+  </div>
+
+  <!-- Q27 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">SLOs, SLIs, SLAs — explain the difference and how you use them to make engineering decisions.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-body"><strong>SLA (Service Level Agreement):</strong> External contract with customers. "We guarantee 99.9% uptime or you get a refund." Legal consequences for breach. This is the customer-facing commitment.</p>
+      <p class="ans-body"><strong>SLO (Service Level Objective):</strong> Internal engineering target. "We aim for 99.95% uptime" — tighter than the SLA. The gap between SLO and SLA is your buffer before customers are impacted. If your SLO is breached, you act before the SLA is breached.</p>
+      <p class="ans-body"><strong>SLI (Service Level Indicator):</strong> The actual measurement. "Our 30-day availability is 99.97%." This is what you monitor. SLI must match what your SLO promises.</p>
+
+      <div class="callout blue">
+        <strong>Error budgets:</strong> 99.9% uptime = 8.7 hours downtime allowed per year. This is your error budget. If you've used 7 hours in January, you have 1.7 hours left — this signals to slow down risky deployments. If you have budget remaining, invest it in feature velocity. Error budgets make reliability decisions data-driven, not emotional.
+      </div>
+
+      <div class="edge-label">Common SLO Mistakes</div>
+      <ul class="pl">
+        <li><strong>Wrong SLI definition:</strong> Measuring server uptime instead of user-experienced availability. Your server is up but the CDN is down — users can't reach you. Measure from the user's perspective (synthetic monitoring from external probes).</li>
+        <li><strong>SLO covers the wrong tail:</strong> p99 latency SLO of 500ms means 1% of users get worse. At 1M requests/day, that's 10,000 bad user experiences per day. Consider p99.9 or p99.99 for critical paths.</li>
+        <li><strong>SLA tighter than SLO:</strong> If your SLA promises 99.9% and your SLO targets 99.9%, any breach immediately impacts the SLA. Your SLO should be tighter (99.95%) so you have time to remediate before the SLA is breached.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q28 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Distributed tracing — how does it work and what do you do when traces are missing?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">In a microservices system, a single user request might touch 10 services. Without tracing, when something is slow, you have 10 sets of logs with no connection between them.</p>
+
+      <p class="ans-body"><strong>How it works:</strong> Service A generates a <code>trace_id</code> (random UUID) when it receives a request. It passes this ID to all downstream calls as a header (<code>X-Trace-ID</code> or W3C's <code>traceparent</code>). Each service creates a <code>span</code> — a timed unit of work with the trace_id, a span_id, and the parent span_id. All spans for one trace are sent to a collector (Jaeger, Zipkin, Datadog APM) and stitched together into a flamegraph showing the full request lifecycle across all services.</p>
+
+      <div class="edge-label">When Traces Are Incomplete</div>
+      <ul class="pl">
+        <li><strong>Missing context propagation:</strong> One service in the chain doesn't forward the trace headers. All downstream spans orphan — they exist but have no parent. Fix: standardize on W3C traceparent header, add middleware that automatically propagates trace context across all HTTP clients, message consumers, and background jobs.</li>
+        <li><strong>Async/background jobs:</strong> User triggers an action, a job is queued and processed asynchronously. The trace from the web request is separate from the job execution trace. Solution: include the trace context in the job payload and continue the trace in the job worker.</li>
+        <li><strong>High cardinality tags:</strong> Adding user_id or request_id as trace tags creates millions of unique tag values. Some tracing backends struggle with high-cardinality indexing. Use sampling + aggregation — 100% trace on errors, 1% sample on successful requests.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+   12 — CI/CD
+══════════════════════════════════════ -->
+<section class="sec" id="cicd">
+  <div class="sec-header">
+    <span class="sec-number">12</span>
+    <h2 class="sec-title">CI/CD & Deployment</h2>
+    <span class="tag t-sys">System</span>
+  </div>
+
+  <!-- Q29 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-med">Medium</span>
+      <div class="q-text">Blue-green vs canary vs feature flags — when do you use each?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <div class="tw"><table>
+        <thead><tr><th>Strategy</th><th>How it works</th><th>Best for</th><th>Limitation</th></tr></thead>
+        <tbody>
+          <tr><td>Blue-green</td><td>Two identical environments; switch LB from blue to green atomically</td><td>Instant rollback, large changes</td><td>2x infrastructure cost; DB migrations must be backward compatible</td></tr>
+          <tr><td>Rolling deploy</td><td>Replace instances one by one</td><td>Lower resource cost</td><td>Old and new code run simultaneously; API must be backward compatible</td></tr>
+          <tr><td>Canary</td><td>Route N% of traffic to new version; monitor; increase gradually</td><td>High-risk changes, gradual confidence building</td><td>Metrics must be meaningful at small sample size; slow rollout</td></tr>
+          <tr><td>Feature flags</td><td>New code deployed but disabled; enable per user/group</td><td>Separating deploy from release; A/B testing; kill switches</td><td>Flag debt accumulates; combinations of flags can create untested states</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="edge-label">The Sneaky Issues</div>
+      <ul class="pl">
+        <li><strong>Blue-green with DB migrations:</strong> If your green deployment needs a schema change that breaks blue, you can't switch back to blue after the migration. Always migrate forward only, never break backward compatibility in schema changes during a blue-green deployment.</li>
+        <li><strong>Canary with stateful operations:</strong> If user sessions are server-local, 5% of requests go to canary but user's next request might go to blue — session lost. Ensure session state is externalized (Redis) before any canary deployment.</li>
+        <li><strong>Feature flag explosion:</strong> A codebase with 200 flags where flags interact with each other has 2²⁰⁰ possible states. You test a tiny fraction. Establish a flag lifecycle policy: flags live for max 2 sprints after full rollout, then code is cleaned up. Treat old flags as technical debt.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q30 -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-hard">Hard</span>
+      <div class="q-text">What breaks in production that never breaks in tests? Name 5 real categories.</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">This is a senior-level question about production wisdom. The answer reveals whether you've actually operated systems or just built them.</p>
+
+      <ul class="pl">
+        <li><strong>Time and timezones:</strong> Tests run in your local timezone. Production runs in UTC (or doesn't, inconsistently). Time-dependent logic (cron jobs, date comparisons, DST transitions, leap years, "end of month" calculations) breaks in production in ways tests never catch. A test running at 10am doesn't test 11:59pm behavior.</li>
+        <li><strong>Resource exhaustion:</strong> Tests use a small dataset. Production has 50M rows. Your O(N²) algorithm or missing index runs fine in tests (N=100), fails catastrophically in production (N=50M). Connection pool exhaustion (your app can handle 100 concurrent requests; tests send 1 at a time). File descriptor limits. Memory limits hit only under real load.</li>
+        <li><strong>Network unreliability:</strong> Tests assume network calls succeed instantly. Production has latency, packet loss, DNS failures, TLS certificate issues, and TCP timeouts. Tests mock external services — they never test your timeout handling, retry logic, or behavior when a downstream service is slow (vs fully down).</li>
+        <li><strong>Concurrency and ordering:</strong> Tests run sequentially. Production has hundreds of concurrent requests modifying the same data simultaneously. Race conditions, deadlocks, and dirty reads that take 1-in-a-million concurrency to trigger appear immediately in production under real load.</li>
+        <li><strong>Configuration and environment drift:</strong> Tests run with test config. Production has different environment variables, different service endpoints, different TLS certificates, different log levels. Deployment with a missing or wrong environment variable silently fails in ways that are invisible until a specific code path is triggered. Use configuration validation at startup.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Final note -->
+  <div class="q-block">
+    <div class="q-head">
+      <span class="q-badge qb-edge">Edge Case</span>
+      <div class="q-text">What question should every senior backend engineer be able to answer about a system they've built?</div>
+      <span class="q-arrow">▸</span>
+    </div>
+    <div class="q-body">
+      <p class="ans-lead">The best answer to any interview question is anchored in something real you built. Interviewers at senior levels aren't checking if you know the theory — they're checking if you've operated real systems and learned from them.</p>
+
+      <ul class="pl">
+        <li>What is the worst incident you caused, and what did you do to prevent it happening again?</li>
+        <li>What's the most important metric you track on your most critical service, and why that metric specifically?</li>
+        <li>If your database went down right now, what would happen? How would users be affected? How quickly could you recover?</li>
+        <li>What technical decision do you most regret on a system you built? What would you do differently?</li>
+        <li>Where is your biggest source of accidental complexity, and what would you need to refactor to eliminate it?</li>
+      </ul>
+
+      <div class="callout green">
+        <strong>The senior bar:</strong> You should be able to answer every question in this guide not with "I know the theory" but with "I used this, here's what worked, here's what surprised me, here's what broke." Attach a real story to every concept. That's the difference between someone who studied and someone who's done the work.
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <div style="text-align:center;padding:28px 0 8px">
+    <div style="font-family:var(--serif);font-size:24px;font-weight:900;color:var(--amber);margin-bottom:6px">Sarita Gomi</div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--sub);letter-spacing:.1em;text-transform:uppercase">
+      Backend Interview Mastery · 2025 · 12 Topics · 30+ Questions with Edge Cases
+    </div>
+  </div>
+</section>
+
+</div><!-- /content -->
+</main>
+</div><!-- /wrap -->
+
+<script>
+// Toggle Q&A
+document.querySelectorAll('.q-head').forEach(head => {
+  head.addEventListener('click', () => {
+    const block = head.closest('.q-block');
+    const wasOpen = block.classList.contains('open');
+    // close all
+    document.querySelectorAll('.q-block.open').forEach(b => b.classList.remove('open'));
+    // open clicked if it was closed
+    if (!wasOpen) block.classList.add('open');
+  });
+});
+
+// Section reveal
+const secs = document.querySelectorAll('.sec');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.05 });
+secs.forEach(s => io.observe(s));
+
+// Active nav
+const links = document.querySelectorAll('nav a');
+const sio = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('on'));
+      const l = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (l) l.classList.add('on');
+    }
+  });
+}, { threshold: 0.25 });
+secs.forEach(s => { if (s.id) sio.observe(s); });
+
+// Scroll top
+const stb = document.getElementById('stb');
+window.addEventListener('scroll', () => {
+  stb.classList.toggle('show', scrollY > 500);
+}, { passive: true });
+
+// Open first question in each section by default
+document.querySelectorAll('.sec').forEach(sec => {
+  const first = sec.querySelector('.q-block');
+  if (first) first.classList.add('open');
+});
+</script>
+</body>
+</html>
